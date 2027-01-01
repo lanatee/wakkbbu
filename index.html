@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>왁뿌볼 부수기</title>
-<meta name="claude:search" content="A wax crushing toy in 3D, in Korean. Every ball gets a newly generated random shape, or the player picks a ball, mango, chocolate bar, heart, star, cube, pumpkin, egg or flower in several wax finishes, cracks spread in real time from the pressed point, shards fall onto a wooden desk and a coloured soft filling shows. Two more games let the player swipe a blade in any direction to score a smooth soap bar with a knife and slice it so it falls apart along those scores, or carve layered coloured sand. Has an automatic mode, a wax hardness slider and sound. Also known as a satisfying or ASMR smash game.">
+<meta name="claude:search" content="A wax crushing toy in 3D, in Korean. Every ball gets a newly generated random shape, or the player picks a ball, mango, chocolate bar, heart, star, cube, pumpkin, egg or flower in several wax finishes, cracks spread in real time from the pressed point, a black-gloved hand does the pressing, shards fall onto a photographed wooden desk and a coloured soft filling shows. Two more games let the player swipe a blade in any direction to score a smooth soap bar with a knife and slice it so it falls apart along those scores, or carve layered coloured sand. Has an automatic mode, a wax hardness slider and sound. Also known as a satisfying or ASMR smash game.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
@@ -28,7 +28,7 @@ button{cursor:pointer}button[aria-pressed=true]{background:#ffe9c2!important;col
 <div id="bar"><div id="modes" role="group" aria-label="놀이 고르기"><button data-m="wax" aria-pressed="true">왁뿌볼</button><button data-m="soap" aria-pressed="false">비누 자르기</button><button data-m="sand" aria-pressed="false">모래 자르기</button></div><div id="tools" role="group" aria-label="칼 고르기"><button data-t="score" aria-pressed="true">칼집 내기</button><button data-t="cut" aria-pressed="false">썰기</button><button id="five" aria-pressed="false">5줄 칼</button></div><button id="auto" aria-pressed="false">자동</button><button id="snd" aria-pressed="true">소리</button>
 <label for="hard" class="wx">말랑<input id="hard" type="range" min="0" max="1" step=".05" value=".55" aria-label="왁스 굳기">바삭</label><select id="shape" class="wx" aria-label="모양"></select><button id="next">새 공</button></div>
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script src="js/shapes.js"></script><script src="js/asmr.js"></script><script src="js/cut.js"></script><script src="js/soap.js"></script>
+<script src="js/shapes.js"></script><script src="js/real.js"></script><script src="js/asmr.js"></script><script src="js/cut.js"></script><script src="js/soap.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),T=window.THREE,V=T&&T.Vector3;
@@ -70,7 +70,7 @@ vec3 wc=mix(vec3(.150,.082,.046),vec3(.285,.172,.102),fib*.65+.35*n3(vec3(q.x*.5
 gGap=smoothstep(.0,.012,f)*smoothstep(.0,.012,1.-f);wc*=mix(.12,1.,gGap);gGrain=fib*(1.-pore);diffuseColor.rgb=wc;`)
 .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.72,.46,gGrain)+.12*n3(vW*1.7);')
 .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=normalize(normal+vec3(0.,(n3(vec3(vW.x*3.,vW.z*110.,1.))-.5)*.16,0.));')};
-const d=new T.Mesh(new T.PlaneGeometry(30,30),m);d.rotation.x=-Math.PI/2;d.receiveShadow=true;scene.add(d)}
+const d=new T.Mesh(new T.PlaneGeometry(30,30),m);d.rotation.x=-Math.PI/2;d.receiveShadow=true;scene.add(d);window.__ready=Promise.allSettled([Real.room(T,ren,scene),Real.desk(T,ren,d)])}
 
 // ---------- mesh topology: triangles are wax cells, shared edges are bonds ----------
 const src=new T.IcosahedronGeometry(1,phone?14:19).attributes.position.array,map=new Map(),P=[],CI=[];
@@ -125,8 +125,8 @@ let fill=0;const found=new Set(saved.found||[]);
 const ropeM=soft.clone();ropeM.defines={};ropeM.onBeforeCompile=soft.onBeforeCompile;
 const RN=16,RR=34,RS=12,ropes=Array.from({length:16},()=>{const g=new T.BufferGeometry(),n=(RR+1)*(RS+1),ix=[];for(const[k,z]of[['position',3],['normal',3],['dent',1]])g.setAttribute(k,new T.BufferAttribute(new Float32Array(n*z),z).setUsage(T.DynamicDrawUsage));g.attributes.dent.array.fill(-.09);for(let i=0;i<RR;i++)for(let j=0;j<RS;j++){const a=i*(RS+1)+j,b=a+RS+1;ix.push(a,b,a+1,b,b+1,a+1)}g.setIndex(ix);const m=new T.Mesh(g,ropeM);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.visible=false;scene.add(m);return{m,on:false,p:Array.from({length:RN},()=>new V()),o:Array.from({length:RN},()=>new V())}});
 // ---------- pressing tool ----------
-const steel=new T.MeshStandardMaterial({color:'#d9dde2',metalness:1,roughness:.18}),tool=new T.Group();
-{const a=new T.Mesh(new T.SphereGeometry(.13,32,20),steel),b=new T.Mesh(new T.CylinderGeometry(.045,.07,.5,24),steel),h=new T.Mesh(new T.LatheGeometry([[0,-.75],[.075,-.75],[.085,-.6],[.12,-.2],[.125,.1],[.1,.5],[.11,.68],[.07,.75],[0,.76]].map(p=>new T.Vector2(...p)),40),new T.MeshPhysicalMaterial({color:'#8a5a34',roughness:.45,clearcoat:.5,clearcoatRoughness:.3}));a.position.y=.13;b.position.y=.42;h.position.y=1.4;for(const m of[a,b,h]){m.castShadow=true;tool.add(m)}tool.visible=false;scene.add(tool)}
+const tool=Real.hand(T,NOISE);tool.visible=false;scene.add(tool);
+const hX=new V(),hY=new V(),hZ=new V(),hM=new T.Matrix4(),hQ=new T.Quaternion(),hP=new V(),hU=new V(),hW=new V();let hOut=1;
 
 // ---------- crumbs ----------
 const NG=phone?1500:2600,gm=new T.InstancedMesh((()=>{const g=new T.IcosahedronGeometry(1,0),a=g.attributes.position;for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i),k=.75+.35*Math.sin(x*3+y*5)*Math.cos(z*4-x*2);a.setXYZ(i,x*k,y*k,z*k)}g.computeVertexNormals();return g})(),new T.MeshStandardMaterial({color:'#eadbb6',roughness:.62,flatShading:true}),NG),G=[];gm.castShadow=true;gm.frustumCulled=false;scene.add(gm);
@@ -367,7 +367,13 @@ s/=w;s*=mix(vec3(.10,.055,.03),vec3(1.),A(u));{vec3 g=vec3(0.);for(int i=0;i<12;
 gl_FragColor.rgb+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;}`);mAO.toneMapped=false;
 const M=new T.Matrix4(),Q=new T.Quaternion(),Z=new V(),Eu=new T.Euler();
 function draw(){for(let i=0;i<NG;i++){const g=G[i];M.compose(g.p,Q.setFromEuler(Eu.set(g.r,g.r*2,0)),Z.set(g.s*(1.1+.5*Math.sin(g.r*7)),g.s*(.55+.2*Math.sin(g.r*11)),g.s*(1+.35*Math.cos(g.r*5))));gm.setMatrixAt(i,M)}gm.instanceMatrix.needsUpdate=true;
-tool.visible=!!press&&mode==='wax';if(press){tmp.copy(press.p).addScaledVector(press.n,.045-press.eff);tool.position.copy(kit?slump(ball.localToWorld(tmp)):ball.localToWorld(tmp));if(press.pull)tool.position.copy(press.pull.E).y-=.13;tmp.copy(press.n).applyQuaternion(ball.quaternion);tm2.set(.45,1,.1).normalize().lerp(tmp,press.pull?.15:.55).normalize();if(press.pull)tool.position.copy(press.pull.E).addScaledVector(tm2,-.13);tool.quaternion.setFromUnitVectors(tm3.set(0,1,0),tm2)}
+if(press&&mode==='wax'){tmp.copy(press.p).addScaledVector(press.n,.05-Math.min(press.eff,kit?.22:.5));hP.copy(kit?slump(ball.localToWorld(tmp)):ball.localToWorld(tmp));tm2.copy(press.n).applyQuaternion(ball.quaternion);if(press.pull)hP.copy(press.pull.E).y+=.02;
+// the hand comes in from the right; its pad turns towards the surface it presses
+hY.set(0,1,0).lerp(tm2,press.pull?.15:.62).normalize();hX.set(1,.22,.42);hX.addScaledVector(hY,-hX.dot(hY)).normalize();hU.copy(hY);hW.copy(hX);
+// lift the wrist until the finger clears the lumps behind the spot
+for(const t of[.24,.5,.8,1.15,1.6,2.3]){hX.copy(hW).addScaledVector(hU,t);hX.y=Math.max(hX.y,.10);hX.normalize();hZ.crossVectors(hX,hU).normalize();hY.crossVectors(hZ,hX);let hit=false;if(!press.pull)for(const[x,y]of[[.55,.10],[1,.24],[1.5,.42],[2.1,.5]]){vb.copy(hP).addScaledVector(hX,x).addScaledVector(hY,y-.04).sub(ball.position).applyQuaternion(q0.copy(ball.quaternion).invert());const l=vb.length();if(l<1.3&&l<.955*shp.R(vb.x/l,vb.y/l,vb.z/l)+.02){hit=true;break}}if(!hit)break}hQ.setFromRotationMatrix(hM.makeBasis(hX,hY,hZ));
+if(hOut>=1){tool.position.copy(hP).addScaledVector(hY,.5);tool.quaternion.copy(hQ)}hOut=0;tool.position.lerp(hP,.55);tool.quaternion.slerp(hQ,.22);tool.visible=true}
+else if(hOut<1&&mode==='wax'){hOut+=.03;tool.position.x+=.02+hOut*.16;tool.position.y+=.035+hOut*.05;tool.position.z+=.02}else{hOut=1;tool.visible=false}
 uSun.value.copy(sun.position).normalize().transformDirection(cam.matrixWorldInverse);
 ren.setRenderTarget(rt);ren.render(scene,cam);if(typeof cut!=='undefined'&&cut)cut.rendered();pq.material=mAO;ren.setRenderTarget(ao);ren.render(ps,pc);pq.material=mF;PU.t.value=performance.now()%977;ren.setRenderTarget(null);ren.render(ps,pc)}
 let pun=0,slo=0,buzzT=0;const kick=(v,hand)=>{pun=Math.min(.05,pun+v);if(v>.016)slo=.16;const n=performance.now();if(hand&&sound&&navigator.vibrate&&n-buzzT>70){buzzT=n;try{navigator.vibrate(v>.02?22:10)}catch(e){}}};
@@ -385,7 +391,7 @@ const setMode=m=>{if(!cut)return;if(press)up();press=null;spin=null;mode=m;const
 for(const b of $('modes').children)b.onclick=()=>{audio();setMode(b.dataset.m)};
 const play=dt=>{if(slo>0){slo-=dt;if(!still)dt*=.42}if(mode==='wax'){step(dt);return}cut.step(dt);el+=(cut.el-el)*Math.min(1,dt*4);if(!still){clock+=dt;hx=.011*Math.sin(clock*.9);hy=.008*Math.sin(clock*.7+2);pun*=Math.exp(-dt*11)}aim()};
 const loop=t=>{const gap=t-last;if(gap<250)slow+=(gap>25?1:-1);slow=Math.max(0,slow);if(slow>45&&qual>.45){qual*=.8;slow=0;size()}acc+=Math.min(.05,(t-last)/1000);last=t;let n=0;while(acc>=1/60&&n++<3){play(1/60);acc-=1/60}if(n>3)acc=0;draw();requestAnimationFrame(loop)};requestAnimationFrame(loop);
-window.__t={setMode,play,cut,setA:v=>{autoOn=v;cut.setAuto(v)},pull:(x,y)=>{if(canPull())startPull();if(press&&press.pull){pullTo(x,y);return true}return false},ropes:()=>ropes.filter(r=>r.on).length,step,draw,stat:()=>({NC,goneN,comps:comps.length,frags:frags.length,brk:broken.reduce((a,b)=>a+b,0)}),press:(x,y)=>{const h=hitAt(x,y);press={p:h,o:h.clone(),age:0,n:normAt(h),D:0,eff:0,drag:0,dir:new V()}},up,setAuto:v=>autoOn=v,over:()=>over,kit:i=>{pick=String(i);fresh();intro=0;el=shp.el;aim()},ks:()=>({knead:+knead.toFixed(2),sunk:+sunk.toFixed(2),n:comps.length}),shp:()=>shp,set:(i,c)=>{pick=String(i);const k=COAT.slice();COAT.splice(0,9,k[c]);coat=null;fresh();COAT.splice(0,9,...k);intro=0;el=shp.el;aim()}};
+window.__t={setMode,play,cut,setA:v=>{autoOn=v;cut.setAuto(v)},pull:(x,y)=>{if(canPull())startPull();if(press&&press.pull){pullTo(x,y);return true}return false},ropes:()=>ropes.filter(r=>r.on).length,step,draw,stat:()=>({NC,goneN,comps:comps.length,frags:frags.length,brk:broken.reduce((a,b)=>a+b,0)}),press:(x,y)=>{const h=hitAt(x,y);press={p:h,o:h.clone(),age:0,n:normAt(h),D:0,eff:0,drag:0,dir:new V()}},up,setAuto:v=>autoOn=v,over:()=>over,kit:i=>{pick=String(i);fresh();intro=0;el=shp.el;aim()},ks:()=>({knead:+knead.toFixed(2),sunk:+sunk.toFixed(2),n:comps.length}),shp:()=>shp,pressing:()=>!!press,set:(i,c)=>{pick=String(i);const k=COAT.slice();COAT.splice(0,9,k[c]);coat=null;fresh();COAT.splice(0,9,...k);intro=0;el=shp.el;aim()}};
 };
 if(window.claude?.hot?.ready)window.claude.hot.ready(d=>boot(d||{}));else boot(window.claude?.hot?.data||{});
 }

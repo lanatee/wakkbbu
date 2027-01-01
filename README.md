@@ -18,7 +18,9 @@ python3 -m http.server 8000
 |---|---|
 | `index.html` | 화면, 왁뿌볼 모드, 모드 전환 |
 | `js/shapes.js` | 왁뿌볼 모양을 매번 새로 만드는 생성기 |
+| `js/real.js` | 실제 방의 조명, 나무 책상, 장갑 낀 손 |
 | `js/soap.js` | 비누 자르기 |
 | `js/cut.js` | 모래 자르기 |
 | `js/asmr.js` | 소리 재생 |
 | `snd/asmr.mp3` | CC0 녹음으로 만든 소리 모음 |
+| `img/` | 방 조명 사진(Poly Haven, CC0), 나무 사진(ambientCG WoodFloor041, CC0) |
